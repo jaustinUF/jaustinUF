@@ -97,14 +97,15 @@ reorientation toward the control-and-instrumentation track above.
   neural policies (DQN, REINFORCE, A2C, PPO) → continuous control in physics
   (Pendulum, BipedalWalker, MuJoCo) → vectorized GPU RL in Isaac Lab (Cartpole,
   Franka arm, quadruped locomotion, manipulation).
-- **Stage 5 — the control track** (current), detailed below.
+- **Stage 5 — the control track**, and **Stage 6 — ER-2-driven orchestration**
+  (current), detailed below.
 
 Full detail: [learning stack overview](LEARNING_STACK.md) ·
 [Stage 5 control track](RSC_Learning_Stack.md)
 
 ---
 
-## Stage 5 roadmap — the control track
+## Roadmap, Stages 5–7 — control, orchestration, hardware
 
 A staged path, each stage producing a portfolio artifact and reusing the last:
 
@@ -134,8 +135,9 @@ A staged path, each stage producing a portfolio artifact and reusing the last:
   An external OWL-ViT detector, over ROS 2, drives the arm toward a target it
   perceives — with a confidence gate that refuses to act on untrustworthy
   detections. Detector characterized before the loop was closed.
-- **5F — ER 2 grounding check** *(optional).* Verify a vision-language model can
-  reason about the sim camera feed before building on it.
+- **5F — ER 2 grounding check** ✅ *complete.* Confirmed that a vision-language
+  model can see and reason about the sim camera feed before building on it: it
+  located the cube reliably, including where the 5E detector had failed.
 - **6 — ER-2-driven orchestration** *(in sim; in progress).* A vision-language
   reasoning layer (Gemini Robotics ER 2) plans multi-step tasks and calls the
   motion stack as a tool — the reasoning layer on top of the trusted control
