@@ -21,6 +21,27 @@ physical plant with the plant replaced by physics simulation.
 
 Most recent work:
 
+**[isaac-er2-franka-trust](https://github.com/jaustinUF/isaac-er2-franka-trust)** —
+puts a vision-language reasoning model, Gemini Robotics ER 2, in control of a
+simulated Franka arm through function calling, and measures where its judgment can
+be trusted. Every claim the model makes is scored against the simulator's ground
+truth. With a single front camera, its "success" claims carried no information. With
+a redesigned cell (a wrist camera and light) and a hand-built agent harness that
+supplies measurements and enforces limits, its reports matched the truth in all 17
+final runs, and completed alignments ended within 1 mm. Given two objects, it
+sequenced them and worked around one it couldn't reach, but broke an order stated in
+the prompt once in three runs: a rule in a prompt is a request, not an interlock.
+One-page summary:
+[Where to trust it](https://github.com/jaustinUF/isaac-er2-franka-trust/blob/main/WHERE_TO_TRUST_IT.md).
+
+**[isaac-er2-franka-ik-reach](https://github.com/jaustinUF/isaac-er2-franka-ik-reach)** —
+the motion layer beneath it. ER 2 points at a target in a camera frame; the code
+converts that point to world coordinates, solves inverse kinematics for a
+fingers-down hover pose, and moves the arm there over ROS 2. Each move is checked
+offline first (IK, joint limits, path clearance). The arm's remaining position
+error was gravity droop, 1–5 mm; a one-shot correction trimmed it to under 0.06 mm,
+leaving end-to-end accuracy of 1–3 mm set by the model's pointing, not by the arm.
+
 **[perception_in_the_loop](https://github.com/jaustinUF/perception_in_the_loop)** —
 a closed vision→control loop in Isaac Sim. A Franka arm publishes camera frames
 and its measured gripper pose over ROS 2; a separate external process runs an
@@ -76,14 +97,15 @@ reorientation toward the control-and-instrumentation track above.
   neural policies (DQN, REINFORCE, A2C, PPO) → continuous control in physics
   (Pendulum, BipedalWalker, MuJoCo) → vectorized GPU RL in Isaac Lab (Cartpole,
   Franka arm, quadruped locomotion, manipulation).
-- **Stage 5 — the control track** (current), detailed below.
+- **Stage 5 — the control track**, and **Stage 6 — ER-2-driven orchestration**
+  (current), detailed below.
 
 Full detail: [learning stack overview](LEARNING_STACK.md) ·
 [Stage 5 control track](RSC_Learning_Stack.md)
 
 ---
 
-## Stage 5 roadmap — the control track
+## Roadmap, Stages 5–7 — control, orchestration, hardware
 
 A staged path, each stage producing a portfolio artifact and reusing the last:
 
@@ -113,12 +135,17 @@ A staged path, each stage producing a portfolio artifact and reusing the last:
   An external OWL-ViT detector, over ROS 2, drives the arm toward a target it
   perceives — with a confidence gate that refuses to act on untrustworthy
   detections. Detector characterized before the loop was closed.
-- **5F — ER 2 grounding check** *(optional).* Verify a vision-language model can
-  reason about the sim camera feed before building on it.
-- **6 — ER-2-driven orchestration** *(in sim).* A vision-language reasoning layer
-  (Gemini Robotics ER 2) plans multi-step tasks and drives the Stage 5C
-  controller as a callable tool — the reasoning layer on top of the trusted
-  control substrate.
+- **5F — ER 2 grounding check** ✅ *complete.* Confirmed that a vision-language
+  model can see and reason about the sim camera feed before building on it: it
+  located the cube reliably, including where the 5E detector had failed.
+- **6 — ER-2-driven orchestration** *(in sim; in progress).* A vision-language
+  reasoning layer (Gemini Robotics ER 2) plans multi-step tasks and calls the
+  motion stack as a tool — the reasoning layer on top of the trusted control
+  substrate. Done so far: reaching
+  ([isaac-er2-franka-ik-reach](https://github.com/jaustinUF/isaac-er2-franka-ik-reach))
+  and grasp-free multi-step control with measured trust
+  ([isaac-er2-franka-trust](https://github.com/jaustinUF/isaac-er2-franka-trust)).
+  Next: grasping, then placing.
 - **7 — sim-to-real** on physical hardware (deferred pending hardware).
 
 ---
